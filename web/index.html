@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="A local workspace for classifying and enriching indicators of compromise.">
+  <title>IOC Engine · Local workspace</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#workspace">Skip to workspace</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="IOC Engine home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M16 3 27 8v8c0 6-6 10-11 13C11 26 5 22 5 16V8L16 3Z" stroke="currentColor" stroke-width="2"/><path d="m11 16 3 3 7-7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span>IOC<span class="brand-light"> Engine</span></span>
+      </a>
+      <div class="header-context"><span class="local-dot" aria-hidden="true"></span> Local workspace <span class="header-separator">/</span> <span class="version-label">Enrichment console</span></div>
+    </div>
+  </header>
+
+  <main id="workspace" class="page-shell">
+    <section class="page-intro" aria-labelledby="page-title">
+      <div><p class="eyebrow">INDICATOR INTELLIGENCE</p><h1 id="page-title">From indicators to context.</h1><p class="intro-copy">Classify your indicators and bring threat intelligence into one view.</p></div>
+      <span id="connection-status" class="connection-status" role="status"><span class="status-dot" aria-hidden="true"></span><span id="connection-label">Connecting to local engine</span></span>
+    </section>
+
+    <div id="global-error" class="notice notice-error" role="alert" hidden></div>
+    <div id="announcement" class="sr-only" role="status" aria-live="polite"></div>
+
+    <div class="workspace-grid">
+      <aside class="controls-column" aria-label="Analysis inputs">
+        <form id="analysis-form">
+          <section class="panel input-panel" aria-labelledby="input-title">
+            <div class="section-heading"><div class="heading-with-step"><span class="step-number">01</span><h2 id="input-title">Add indicators</h2></div><button id="examples-button" class="text-button" type="button">Load examples</button></div>
+            <p id="input-help" class="section-copy">One IP address, domain, URL, or hash per line.</p>
+            <label class="sr-only" for="indicators">Indicators to analyze</label>
+            <textarea id="indicators" name="indicators" rows="9" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="input-help input-count" placeholder="8.8.8.8&#10;example.com&#10;https://example.com/path&#10;Paste a file hash…"></textarea>
+            <div class="input-meta"><span id="input-count">0 / 25 unique indicators</span><button id="clear-button" class="text-button quiet-button" type="button" disabled>Clear</button></div>
+            <label class="import-button" for="import-file"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 13V3m0 0L6 7m4-4 4 4M4 12v4a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Import CSV or JSON<input id="import-file" type="file" accept=".csv,.json,text/csv,application/json"></label>
+            <p class="import-hint">CSV: one indicator per row. JSON: an array of indicators.</p>
+          </section>
+
+          <section class="panel provider-panel" aria-labelledby="provider-title">
+            <div class="section-heading"><div class="heading-with-step"><span class="step-number">02</span><h2 id="provider-title">Intelligence sources</h2></div></div>
+            <p class="section-copy">Choose the providers to enrich your results.</p>
+            <div id="provider-list" class="provider-list"><p class="muted loading-copy">Loading provider configuration…</p></div>
+            <div id="provider-help" class="provider-help">Checking available providers.</div>
+            <button id="refresh-button" class="text-button refresh-button" type="button"><span aria-hidden="true">↻</span> Refresh providers</button>
+          </section>
+
+          <button id="analyze-button" class="primary-button" type="submit" disabled><span id="analyze-label">Analyze indicators</span><svg id="analyze-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="analyze-spinner" class="spinner" hidden></span></button>
+          <p id="analysis-hint" class="analysis-hint">Classification runs locally. Selected providers receive supported indicators.</p>
+        </form>
+      </aside>
+
+      <section id="analysis-region" class="results-column" aria-labelledby="results-title" aria-busy="false">
+        <div class="summary-grid" aria-label="Analysis summary">
+          <div class="summary-card"><p>Indicators</p><strong id="summary-total">—</strong><span id="summary-total-caption">Awaiting analysis</span></div>
+          <div class="summary-card"><p>Indicator types</p><strong id="summary-types">—</strong><span id="summary-types-caption">IP, domain, URL &amp; hash</span></div>
+          <div class="summary-card"><p>Provider responses</p><strong id="summary-responses">—</strong><span id="summary-responses-caption">Intelligence returned</span></div>
+        </div>
+
+        <section class="panel results-panel">
+          <div class="results-header"><div><div class="results-title-line"><h2 id="results-title">Analysis results</h2><span id="mode-badge" class="mode-badge" hidden></span></div><p id="results-subtitle" class="section-copy">Your next investigation starts here.</p></div><div class="export-actions"><button id="export-json" class="small-button" type="button" disabled aria-label="Download results as JSON">JSON <span aria-hidden="true">↓</span></button><button id="export-markdown" class="small-button" type="button" disabled aria-label="Download results as Markdown">Markdown <span aria-hidden="true">↓</span></button></div></div>
+          <div id="type-breakdown" class="type-breakdown" hidden></div>
+          <div id="results-warnings" class="results-warnings" hidden></div>
+          <div id="empty-state" class="empty-state"><div class="empty-symbol" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><circle cx="21" cy="21" r="12" stroke="currentColor" stroke-width="2"/><path d="m30 30 9 9M16 21h10m-5-5v10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><h3 id="empty-title">A clearer picture, one indicator at a time.</h3><p id="empty-copy">Add your indicators on the left, choose your sources, and run an analysis to see the context behind them.</p><div class="empty-types" aria-hidden="true"><span>IP address</span><span>Domain</span><span>URL</span><span>File hash</span></div></div>
+          <div id="result-list" class="result-list" hidden></div>
+          <div class="results-footnote"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.25"/><path d="M8 7v4M8 5v.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Missing findings do not establish that an indicator is safe.</div>
+        </section>
+      </section>
+    </div>
+    <footer class="page-footer"><span>IOC Enrichment Engine</span><span>Local analysis. Connected intelligence.</span></footer>
+  </main>
+</body>
+</html>
